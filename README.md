@@ -1,9 +1,8 @@
-# 平台结算模式文档（静态页）
+# platform-settlement-docs
 
-供外部直接浏览器访问的静态 HTML：
+GitHub Pages: https://elise921.github.io/platform-settlement-docs/
 
-- [决策速览与采纳建议](./overview.html)
-- [合规拆解与推演（详细版）](./detail.html)
-- [入口页](./index.html)
+- overview.html — 决策速览 v1.1
+- detail.html — 详细版 v2.2
 
-> 本文为产品与合规分析材料，不构成正式法律意见或税务意见。
+Updated 2026-12-11: 自营模式 + 开放生态有条件兼容（A/B 两层）。
