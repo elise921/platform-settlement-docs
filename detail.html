@@ -1614,26 +1614,43 @@ v2.1 将「全部标自营」写成「平台对内容与数据来源一律首责
 
 <script>
 (function(){
-  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  // Keep DOM order — never Object.keys (integer-like ids such as "60" get sorted first).
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a.toc-link'));
+  if (!links.length) links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var ordered = [];
   var map = {};
   links.forEach(function(a){
-    var id = a.getAttribute('href').slice(1);
-    var el = document.getElementById(id);
-    if(el) map[id] = a;
+    var href = a.getAttribute('href') || '';
+    if (href.charAt(0) !== '#') return;
+    var id = href.slice(1);
+    try { id = decodeURIComponent(id); } catch (e) {}
+    if (!id || map[id]) return;
+    if (!document.getElementById(id)) return;
+    ordered.push(id);
+    map[id] = a;
   });
-  var ids = Object.keys(map);
+  function scrollY(){
+    return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+  }
   function currentId(){
-    var best = ids[0], top = window.scrollY || document.documentElement.scrollTop;
-    ids.forEach(function(id){
-      var el = document.getElementById(id);
-      if(el && (el.getBoundingClientRect().top + top) - 120 <= top) best = id;
-    });
+    if (!ordered.length) return null;
+    var y = scrollY();
+    var offset = 120;
+    // Pin first item while still at page top / cover area
+    if (y < 32) return ordered[0];
+    var best = ordered[0];
+    for (var i = 0; i < ordered.length; i++) {
+      var el = document.getElementById(ordered[i]);
+      if (!el) continue;
+      var top = el.getBoundingClientRect().top + y;
+      if (top - offset <= y + 1) best = ordered[i];
+    }
     return best;
   }
   function update(){
     var cur = currentId();
     links.forEach(function(a){ a.classList.remove('active'); });
-    if(map[cur]) map[cur].classList.add('active');
+    if (cur && map[cur]) map[cur].classList.add('active');
   }
   window.addEventListener('scroll', update, {passive:true});
   window.addEventListener('resize', update);
